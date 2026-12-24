@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Keep Web Awake</title>
+    <style>
+      :root {
+        --bg: #f6f7f5;
+        --surface: #ffffff;
+        --surface-muted: #edf0ec;
+        --border: #d2d8d2;
+        --border-subtle: #e5e9e4;
+        --text: #151916;
+        --text-muted: #4a544c;
+        --accent: #0f6e32;
+        --accent-hover: #0b5727;
+        --accent-soft: #e5f3e9;
+        --accent-text: #ffffff;
+        --switch-knob: #ffffff;
+        --error: #b42318;
+        --radius-panel: 10px;
+        --radius-control: 7px;
+        --radius-chip: 6px;
+        --radius-pill: 999px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131614;
+          --surface: #1b201d;
+          --surface-muted: #242b27;
+          --border: #353f39;
+          --border-subtle: #262e29;
+          --text: #eef2ef;
+          --text-muted: #adb8b0;
+          --accent: #42bd6e;
+          --accent-hover: #56c97f;
+          --accent-soft: #1a3323;
+          --accent-text: #0d140f;
+          --switch-knob: #f4f7f5;
+          --error: #f97066;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      ::selection {
+        background: var(--accent-soft);
+        color: var(--text);
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 344px;
+        background: var(--bg);
+        color: var(--text);
+        caret-color: var(--accent);
+        scrollbar-color: var(--border) transparent;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      body {
+        padding: 12px;
+      }
+
+      button,
+      summary,
+      label[for],
+      label:has(input[type="checkbox"]),
+      input[type="checkbox"] {
+        cursor: pointer;
+      }
+
+      button:disabled,
+      input:disabled,
+      label:has(input:disabled) {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .state-tag {
+        flex-shrink: 0;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .state-tag[data-state="active"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-panel);
+        padding: 10px 12px;
+      }
+
+      .panel-title {
+        margin: 0 0 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .switch-label {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .switch-label strong {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .subtext {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        line-height: 1.3;
+      }
+
+      .switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        flex-shrink: 0;
+      }
+
+      .switch input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+      }
+
+      .switch-track {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-pill);
+        background: var(--border);
+        transition: background-color 140ms ease;
+        pointer-events: none;
+      }
+
+      .switch-track::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--switch-knob);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+        transition: transform 140ms ease;
+      }
+
+      .switch input:checked + .switch-track {
+        background: var(--accent);
+      }
+
+      .switch input:checked + .switch-track::after {
+        transform: translateX(16px);
+      }
+
+      .switch input:focus-visible + .switch-track {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--border-subtle);
+        margin: 8px 0;
+      }
+
+      .panel[data-paused="true"] .scope-dependent {
+        opacity: 0.6;
+      }
+
+      .check-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 4px 0;
+      }
+
+      .check-row + .check-row {
+        margin-top: 2px;
+      }
+
+      .check-row input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        margin: 1px 0 0;
+        flex-shrink: 0;
+        accent-color: var(--accent);
+      }
+
+      .check-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .origin {
+        color: var(--text-muted);
+        font-size: 11.5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Interval dan preset dalam 1 baris ringkas */
+      .interval-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .interval-control {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      input[type="number"] {
+        width: 58px;
+        height: 30px;
+        padding: 4px 6px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .unit {
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .presets {
+        display: flex;
+        gap: 4px;
+      }
+
+      .preset-btn {
+        height: 30px;
+        padding: 0 8px;
+        border-radius: var(--radius-chip);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        transition:
+          background-color 120ms ease,
+          border-color 120ms ease,
+          color 120ms ease;
+      }
+
+      .preset-btn:hover:not(:disabled) {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      .preset-btn[aria-pressed="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      details.site-list {
+        margin-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 6px;
+      }
+
+      details.site-list summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 24px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      details.site-list summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.site-list summary::after {
+        content: "+";
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      details.site-list[open] summary::after {
+        content: "−";
+      }
+
+      .saved-sites {
+        list-style: none;
+        margin: 6px 0 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-height: 96px;
+        overflow-y: auto;
+      }
+
+      .saved-site-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 2px 2px 2px 8px;
+        min-height: 28px;
+        border-radius: var(--radius-chip);
+        background: var(--bg);
+        font-size: 11.5px;
+        color: var(--text);
+      }
+
+      .saved-site-origin {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .remove-site {
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: var(--radius-chip);
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 15px;
+        line-height: 1;
+      }
+
+      .remove-site:hover:not(:disabled) {
+        background: var(--surface-muted);
+        color: var(--error);
+      }
+
+      .saved-empty {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        padding: 2px 0;
+      }
+
+      .action-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      button.primary {
+        width: 100%;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: var(--radius-control);
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-text);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        transition:
+          background-color 120ms ease,
+          border-color 120ms ease;
+      }
+
+      button.primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      button.primary:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .meta-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      #status {
+        min-height: 16px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      #status[data-tone="ok"] {
+        color: var(--accent);
+      }
+
+      #status[data-tone="error"] {
+        color: var(--error);
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .switch-track,
+        .switch-track::after,
+        .preset-btn,
+        button.primary {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Keep Web Awake</h1>
+      <span class="state-tag" id="tabState" data-state="paused">Memuat...</span>
+    </header>
+
+    <main>
+      <section class="panel" id="scopePanel" aria-label="Cakupan situs">
+        <div class="switch-row">
+          <label class="switch-label" for="globalEnabled">
+            <strong>Mode global</strong>
+            <span class="subtext" id="globalHint">Menjaga tab yang dipilih tetap aktif</span>
+          </label>
+          <span class="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              id="globalEnabled"
+              aria-label="Aktifkan mode global"
+            />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="scope-dependent">
+          <label class="check-row">
+            <input type="checkbox" id="currentSite" />
+            <span class="check-body">
+              <span>Aktif di situs ini</span>
+              <span class="origin" id="origin">Memeriksa tab aktif...</span>
+              <span class="subtext" id="siteOverrideHint" hidden>
+                Termasuk karena "Semua situs" aktif.
+              </span>
+            </span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="allSites" />
+            <span class="check-body">Semua situs http dan https</span>
+          </label>
+
+          <details class="site-list" id="siteListDetails">
+            <summary id="siteListSummary">Situs tersimpan (0)</summary>
+            <ul class="saved-sites" id="savedSitesList"></ul>
+          </details>
+        </div>
+      </section>
+
+      <section class="panel" id="settingsPanel" aria-labelledby="settingsTitle">
+        <h2 class="panel-title" id="settingsTitle">Pengaturan aktivitas</h2>
+
+        <div class="scope-dependent">
+          <div class="interval-bar">
+            <div class="interval-control">
+              <label for="intervalSeconds">Interval</label>
+              <input
+                type="number"
+                id="intervalSeconds"
+                min="5"
+                max="600"
+                step="5"
+              />
+              <span class="unit">dtk</span>
+            </div>
+
+            <div class="presets" role="group" aria-label="Pilihan cepat interval">
+              <button type="button" class="preset-btn" data-interval="15">15</button>
+              <button type="button" class="preset-btn" data-interval="25">25</button>
+              <button type="button" class="preset-btn" data-interval="60">60</button>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="useWakeLock" />
+            <span class="check-body">Gunakan Wake Lock (cegah layar mati)</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="simulateEvents" />
+            <span class="check-body">Simulasi aktivitas mouse dan keyboard</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="action-bar">
+        <button type="button" class="primary" id="test">Tes aktivitas</button>
+        <div class="meta-footer">
+          <div id="status" role="status" aria-live="polite"></div>
+          <p class="hint">
+            Perubahan tersimpan otomatis. Timeout server tidak selalu bisa dicegah.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

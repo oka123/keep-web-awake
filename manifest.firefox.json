@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Keep Web Awake",
+  "version": "1.0.0",
+  "description": "Membantu mencegah sleep/disconnect pada Kaggle, Google Colab, dan aplikasi web lain.",
+  "permissions": ["storage", "alarms", "tabs"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Keep Web Awake"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "keep-web-awake@local.extension",
+      "strict_min_version": "121.0"
+    }
+  }
+}
