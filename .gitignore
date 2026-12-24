@@ -1,0 +1,32 @@
+# Browser extension packaging & keys
+*.zip
+*.crx
+*.xpi
+*.pem
+dist/
+build/
+web-ext-artifacts/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node / tooling (if added later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
